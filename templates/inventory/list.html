@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Inventory</title></head>
+<body>
+  <h1>Inventory</h1>
+  <p><a href="?">All items</a> | <a href="?low=1">Low stock only</a></p>
+  {% for message in messages %}<p style="color:#b00">{{ message }}</p>{% endfor %}
+  <table border="1" cellpadding="6">
+    <tr><th>SKU</th><th>Name</th><th>Quantity</th><th>Move stock</th></tr>
+    {% for item in items %}
+      <tr {% if item.is_low %}style="background:#fee"{% endif %}>
+        <td>{{ item.sku }}</td><td>{{ item.name }}</td>
+        <td>{{ item.quantity }}{% if item.is_low %} (low){% endif %}</td>
+        <td>
+          <form method="post" action="{% url 'inventory:move' item.pk %}">
+            {% csrf_token %}
+            <select name="kind"><option value="in">In</option><option value="out">Out</option></select>
+            <input name="amount" type="number" min="1" value="1" style="width:4em">
+            <input name="note" placeholder="Note">
+            <button>Save</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">No items yet. Add some in the admin.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
